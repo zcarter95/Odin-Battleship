@@ -1,5 +1,8 @@
 export default class Ship {
   constructor(length) {
+    if (length <= 0 || !Number.isInteger(length)) {
+      throw new TypeError("Expected length to be a postive integer");
+    }
     this.length = length;
     this.hits = 0;
     this.sunk = false;
