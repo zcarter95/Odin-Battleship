@@ -12,15 +12,28 @@ export default class Gameboard {
   }
 
   placeShip(coords, ship, direction) {
-    const axisIndex = direction === "horizontal" ? 0 : 1;
-    const startCoord = coords;
-    const endCoord = startCoord[axisIndex] + ship.length - 1;
-
-    if (startCoord[0] < 0 || startCoord[1] < 0) {
-      throw new Error("start coordinates out of bounds");
+    if (coords.some((cell) => !Number.isInteger(cell))) {
+      throw new TypeError("coords must be an integer");
     }
-    if (endCoord[0] > 9 || endCoord[1] > 9) {
-      throw new Error("end coordinates out of bounds");
+    if (coords.some((cell) => cell < 0 || cell > 9)) {
+      throw new Error("coords are out of bounds");
+    }
+
+    const startCoord = coords;
+    let endCoord = null;
+
+    if (direction === "horizontal") {
+      endCoord = [startCoord[0] + ship.length - 1, startCoord[1]];
+    } else if (direction === "vertical") {
+      endCoord = [startCoord[0], startCoord[1] + ship.length - 1];
+    } else {
+      throw new Error(
+        "invalid value for direction, must be either horizontal or vertical",
+      );
+    }
+
+    if (endCoord.some((cell) => cell > 9)) {
+      throw new Error("coords are out of bounds");
     }
 
     const getIntegersBetween = (startNumber, endNumber) => {
@@ -32,23 +45,24 @@ export default class Gameboard {
       );
     };
 
-    const rowRange = getIntegersBetween(startCoord[0], endCoord[1]);
-    const columnRange = getIntegersBetween(startCoord[1], endCoord[1]);
+    const xRange = getIntegersBetween(startCoord[0], endCoord[0]);
+    const yRange = getIntegersBetween(startCoord[1], endCoord[1]);
 
     let cellsOccupied = true;
-    for (const row of rowRange) {
-      for (const column of columnRange) {
-        if (this.grid[column][row].ship == null) {
+    for (const x of xRange) {
+      for (const y of yRange) {
+        if (this.grid[y][x].ship == null) {
           cellsOccupied = false;
-          break;
+        } else {
+          throw new Error("overlapping placement");
         }
       }
     }
 
-    if (cellsOccupied) {
-      for (const row of rowRange) {
-        for (const column of columnRange) {
-          this.grid[column][row].ship = ship;
+    if (!cellsOccupied) {
+      for (const x of xRange) {
+        for (const y of yRange) {
+          this.grid[y][x].ship = ship;
         }
       }
     }

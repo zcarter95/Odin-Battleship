@@ -4,6 +4,7 @@ import Ship from "./ship.js";
 // Public coordinates are [x, y]; grid cells are accessed as grid[y][x].
 describe("Gameboard", () => {
   let gameboard;
+  const cellAt = ([x, y]) => gameboard.grid[y][x];
 
   beforeEach(() => {
     gameboard = new Gameboard();
@@ -14,12 +15,14 @@ describe("Gameboard", () => {
     expect(gameboard.grid.every((row) => row.length === 10)).toBe(true);
   });
 
-  test("renders ships, hits, misses, and empty cells with coordinate labels", () => {
+  test("records hit and miss states", () => {
     const ship = new Ship(2);
     gameboard.grid[0][0].ship = ship;
-    gameboard.grid[0][1].ship = ship;
     gameboard.receiveAttack([0, 0]);
     gameboard.receiveAttack([2, 0]);
+
+    expect(cellAt([0, 0]).state).toBe("hit");
+    expect(cellAt([2, 0]).state).toBe("miss");
   });
 
   test("places a ship horizontally using [x, y] coordinates", () => {
@@ -29,23 +32,43 @@ describe("Gameboard", () => {
     gameboard.receiveAttack([3, 3]);
 
     expect(ship.hits).toBe(1);
-    expect(gameboard.grid[3][3].state).toBe("hit");
+    expect(cellAt([2, 3]).ship).toBe(ship);
+    expect(cellAt([3, 3]).state).toBe("hit");
+    expect(cellAt([4, 3]).ship).toBeNull();
   });
 
   test("places a ship vertically using [x, y] coordinates", () => {
     const ship = new Ship(2);
     gameboard.placeShip([2, 3], ship, "vertical");
 
+    expect(cellAt([2, 3]).ship).toBe(ship);
+    expect(cellAt([2, 4]).ship).toBe(ship);
+    expect(cellAt([3, 3]).ship).toBeNull();
+    expect(cellAt([3, 4]).ship).toBeNull();
+
     gameboard.receiveAttack([2, 4]);
 
     expect(ship.hits).toBe(1);
-    expect(gameboard.grid[4][2].state).toBe("hit");
+    expect(cellAt([2, 4]).state).toBe("hit");
+  });
+
+  test("rejects a placement that overlaps an existing ship", () => {
+    const existingShip = new Ship(2);
+    const overlappingShip = new Ship(3);
+    gameboard.placeShip([2, 3], existingShip, "horizontal");
+
+    expect(() =>
+      gameboard.placeShip([2, 2], overlappingShip, "vertical"),
+    ).toThrow();
+    expect(cellAt([2, 3]).ship).toBe(existingShip);
+    expect(cellAt([2, 2]).ship).toBeNull();
+    expect(cellAt([2, 4]).ship).toBeNull();
   });
 
   test("records a missed attack", () => {
     gameboard.receiveAttack([4, 6]);
 
-    expect(gameboard.grid[6][4].state).toBe("miss");
+    expect(cellAt([4, 6]).state).toBe("miss");
   });
 
   test("reports whether all placed ships have been sunk", () => {
