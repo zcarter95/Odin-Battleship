@@ -11,6 +11,18 @@ export default class Gameboard {
     this.ships = [];
   }
 
+  getShipCoords() {
+    const shipCoords = [];
+
+    for (let y = 0; y < this.grid.length; y++) {
+      for (let x = 0; x < this.grid[y].length; x++) {
+        if (this.grid[y][x].ship !== null) {
+          shipCoords.push([x, y]);
+        }
+      }
+    }
+    return shipCoords;
+  }
   placeShip(coords, ship, direction) {
     if (coords.some((cell) => !Number.isInteger(cell))) {
       throw new TypeError("coords must be an integer");
@@ -48,25 +60,24 @@ export default class Gameboard {
     const xRange = getIntegersBetween(startCoord[0], endCoord[0]);
     const yRange = getIntegersBetween(startCoord[1], endCoord[1]);
 
-    let cellsOccupied = true;
+    const shipCoords = [];
     for (const x of xRange) {
       for (const y of yRange) {
-        if (this.grid[y][x].ship == null) {
-          cellsOccupied = false;
-        } else {
+        if (this.grid[y][x].ship !== null) {
           throw new Error("overlapping placement");
         }
+        shipCoords.push([x, y]);
       }
     }
 
-    if (!cellsOccupied) {
-      for (const x of xRange) {
-        for (const y of yRange) {
-          this.grid[y][x].ship = ship;
-        }
-      }
+    for (const [x, y] of shipCoords) {
+      this.grid[y][x].ship = ship;
     }
 
+    ship.setCoords(shipCoords);
+    ship.setDirection(direction);
+    ship.startCoord = [...startCoord];
+    ship.endCoord = [...endCoord];
     this.ships.push(ship);
   }
 

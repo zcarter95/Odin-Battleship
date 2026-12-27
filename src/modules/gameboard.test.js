@@ -31,6 +31,12 @@ describe("Gameboard", () => {
 
     gameboard.receiveAttack([3, 3]);
 
+    expect(ship.coords).toEqual([
+      [2, 3],
+      [3, 3],
+    ]);
+    expect(ship.startCoord).toEqual([2, 3]);
+    expect(ship.endCoord).toEqual([3, 3]);
     expect(ship.hits).toBe(1);
     expect(cellAt([2, 3]).ship).toBe(ship);
     expect(cellAt([3, 3]).state).toBe("hit");
@@ -41,6 +47,12 @@ describe("Gameboard", () => {
     const ship = new Ship(2);
     gameboard.placeShip([2, 3], ship, "vertical");
 
+    expect(ship.coords).toEqual([
+      [2, 3],
+      [2, 4],
+    ]);
+    expect(ship.startCoord).toEqual([2, 3]);
+    expect(ship.endCoord).toEqual([2, 4]);
     expect(cellAt([2, 3]).ship).toBe(ship);
     expect(cellAt([2, 4]).ship).toBe(ship);
     expect(cellAt([3, 3]).ship).toBeNull();
@@ -63,6 +75,9 @@ describe("Gameboard", () => {
     expect(cellAt([2, 3]).ship).toBe(existingShip);
     expect(cellAt([2, 2]).ship).toBeNull();
     expect(cellAt([2, 4]).ship).toBeNull();
+    expect(overlappingShip.coords).toEqual([]);
+    expect(overlappingShip.startCoord).toBeNull();
+    expect(overlappingShip.endCoord).toBeNull();
   });
 
   test("records a missed attack", () => {

@@ -1,4 +1,109 @@
 /* styles.css */
+@import url("https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap");
+
+:root {
+  --bg-dark: #0e1b25;
+  --grid-bg: #2c5072;
+  --accent-cyan: #3eafbd;
+  --accent-teal: #0f798d;
+  --text-light: #dadad6;
+
+  --grid-size: 60px;
+}
+
 body {
-  background-color: rebeccapurple;
+  background-color: var(--bg-dark);
+  background-image:
+    linear-gradient(to right, var(--grid-bg) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-bg) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  margin: 0;
+  font-family: "Black Ops One", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  gap: 300px;
+}
+
+.player-area {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.name {
+  color: var(--text-light);
+  font-size: x-large;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  gap: none;
+  width: 400px;
+  height: 400px;
+  background-color: transparent;
+  border: var(--accent-cyan);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  background-color: var(--bg-dark);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  border: 1px solid var(--text-light);
+  padding: 0;
+}
+
+.infill-horizontal,
+.infill-vertical {
+  background-color: var(--text-light);
+}
+.infill-horizontal {
+  width: 100%;
+  height: 65%;
+}
+
+.infill-vertical {
+  width: 65%;
+  height: 100%;
+}
+
+.infill-horizontal.ship-start {
+  border-top-left-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+}
+
+.infill-horizontal.ship-end {
+  border-top-right-radius: 9999px;
+  border-bottom-right-radius: 9999px;
+}
+
+.infill-vertical.ship-start {
+  border-bottom-left-radius: 9999px;
+  border-bottom-right-radius: 9999px;
+}
+.infill-vertical.ship-end {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+}
+
+.cell:hover {
+  filter: brightness(1.2);
+}
+
+button.cell {
+  cursor: crosshair;
 }

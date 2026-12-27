@@ -6,6 +6,9 @@ export default class Ship {
     this.length = length;
     this.hits = 0;
     this.sunk = false;
+    this.coords = [];
+    this.startCoord = null;
+    this.endCoord = null;
   }
 
   hit() {
@@ -18,5 +21,13 @@ export default class Ship {
       return true;
     }
     return false;
+  }
+
+  setDirection(direction) {
+    this.direction = direction;
+  }
+
+  setCoords(coords) {
+    this.coords = coords;
   }
 }
